@@ -14,17 +14,18 @@ This repository is a copy of the area vocabulary table that konoyubi uses to coa
 
 The area table is a Derivative Database of OpenStreetMap data, © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. The full text is in `LICENSE-DATA`.
 
-ODbL の対象は次の3つです。
+ODbL の対象は次の4つです。
 
 - `public/area-table.json`（語彙テーブル本体）
+- `public/landmarks-{i}.jsonl`（全国の目印の表の断片。駅・公園・像などを ID の剰余で分けたもの）
 - `tools/area-vocab/intermediate.geojson`（抽出した敷地・棟・ホールの中間データ）
 - `tools/area-vocab/venues.toml`（会場の選定。OpenStreetMap の要素 ID と名前を含む）
 
 ## コードのライセンス / Code license
 
-`tools/area-vocab/` の `.py` は [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/) です。本文は `LICENSE`。ODbL 1.0 の 2.3(a) により、データベースの作成に使うプログラムには ODbL が及ばないため、コードには別のライセンスを付けています。
+`tools/area-vocab/` の中で、上に挙げた ODbL の対象以外のファイルは [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/) です。本文は `LICENSE`。ODbL 1.0 の 2.3(a) により、データベースの作成に使うプログラムには ODbL が及ばないため、コードには別のライセンスを付けています。
 
-The Python scripts under `tools/area-vocab/` are licensed under the Mozilla Public License 2.0 (see `LICENSE`).
+Files under `tools/area-vocab/` other than the ODbL files listed above are licensed under the Mozilla Public License 2.0 (see `LICENSE`).
 
 ## このリポジトリについての断り
 
@@ -32,6 +33,7 @@ The Python scripts under `tools/area-vocab/` are licensed under the Mozilla Publ
 - コメントや docstring は、本体の非公開のファイル（Rust のクレート、設計文書の節番号、検査のスクリプトやタスクの名前）を指すことがあります。ここからは辿れません
 - 本体では、生成した語彙テーブルを、ポリゴンの寸法の下限（位置をそれより細かく開示しないための規則）とエリア ID の形式の検査に必ず通します。その検査は本体の側にだけあり、このリポジトリには含まれません。ここで `build.py` を回して作ったテーブルは、その検査を経ていません
 - 中間データが抽出したときのまま保たれていることの照合も、本体の側にだけあります
+- 目印の表は、公共性を欠く項目を本体の非公開の一覧で外してから組んでいます。一覧はこのリポジトリに含めません。ここで `landmarks.py build` を回すときは、`[exclude]` の表だけを持つ toml を `--exclusions` で渡してください。渡す一覧が違えば、組んだ表はこのリポジトリの表と一致しません
 
 ## テストの回し方
 
@@ -41,4 +43,4 @@ Python 3.11 以降で、リポジトリの根から次を回します。標準�
 python3 -m unittest discover --start-directory tools/area-vocab --pattern 'test_*.py'
 ```
 
-抽出そのもの（`extract.py`）は osmium と日本全体の pbf（約 2.3 GiB）を要ります。依存は `extract.py` の先頭の PEP 723 のメタデータが宣言しています。
+抽出そのもの（`extract.py`）は osmium と日本全体の pbf（約 2.3 GiB）を要ります。依存は `extract.py` の先頭の PEP 723 のメタデータが宣言しています。全国の目印の抽出（`landmarks.py extract`）は osmium-tool の CLI と同じ pbf を要り、`landmarks.Dockerfile` のコンテナの中で回します。組み立て（`landmarks.py build`）は標準ライブラリだけで動きます。
